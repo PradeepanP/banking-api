@@ -57,4 +57,17 @@ public class AuthController {
 
         return ResponseEntity.ok(response);
     }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Map<String, Object>> logout(
+            @RequestHeader("Authorization") String authHeader) {
+
+        String token = authHeader.substring(7);
+
+        userService.logout(token);
+
+        return ResponseEntity.ok(
+                Map.of("message", "Logout successful")
+        );
+    }
 }

@@ -26,7 +26,6 @@ public class JwtUtil {
     }
 
     public String generateToken(Long userId, String username, String role) {
-
         Date issuedAt = new Date();
         Date expirationDate = new Date(
                 issuedAt.getTime() + expiration
@@ -62,5 +61,23 @@ public class JwtUtil {
                 .parseSignedClaims(token)
                 .getPayload()
                 .get("userId", Long.class);
+    }
+    public String extractUsername(String token) {
+
+        return Jwts.parser()
+                .verifyWith(secretKey)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .getSubject();
+    }
+    public String extractRole(String token) {
+
+        return Jwts.parser()
+                .verifyWith(secretKey)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .get("role", String.class);
     }
 }
