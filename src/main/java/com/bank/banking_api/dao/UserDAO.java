@@ -109,4 +109,32 @@ public class UserDAO {
 
         return users.isEmpty() ? null : users.get(0);
     }
+
+    public User findById(Long userId) {
+
+        String sql = """
+            SELECT *
+            FROM users
+            WHERE user_id = ?
+            """;
+
+        List<User> users = jdbcTemplate.query(sql, (rs, rowNum) -> {
+
+            User user = new User();
+
+            user.setUserId(rs.getLong("user_id"));
+            user.setFullName(rs.getString("full_name"));
+            user.setUsername(rs.getString("username"));
+            user.setEmail(rs.getString("email"));
+            user.setRole(rs.getString("role"));
+            user.setActive(rs.getBoolean("is_active"));
+            user.setDeleted(rs.getBoolean("is_deleted"));
+
+            return user;
+
+        }, userId);
+
+        return users.isEmpty() ? null : users.get(0);
+    }
+
 }

@@ -42,6 +42,7 @@ public class SecurityConfig {
                                 "/api/auth/register",
                                 "/api/auth/login"
                         ).permitAll()
+                        // allow without auth
 
                         .anyRequest().authenticated()
                 )

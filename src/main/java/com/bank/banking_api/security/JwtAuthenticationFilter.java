@@ -70,6 +70,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                             authorities
                     );
 
+            System.out.println("JWT username: " + username);
+            System.out.println("JWT role: " + role);
+            System.out.println("Granted authorities: " + authorities);
+
             // 8. Attach request details
             authentication.setDetails(
                     new WebAuthenticationDetailsSource()

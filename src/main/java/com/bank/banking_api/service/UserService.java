@@ -2,13 +2,13 @@
 package com.bank.banking_api.service;
 
 import com.bank.banking_api.dao.UserDAO;
+import com.bank.banking_api.dao.TokenDAO;
 import com.bank.banking_api.dto.LoginDTO;
 import com.bank.banking_api.dto.UserDTO;
-import com.bank.banking_api.model.User;
 import com.bank.banking_api.dto.UserResponseDTO;
-import com.bank.banking_api.dao.TokenDAO;
-
+import com.bank.banking_api.model.User;
 import com.bank.banking_api.security.JwtUtil;
+
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
@@ -53,48 +53,46 @@ public class UserService {
 
         user.setPasswordHash(hashPassword(userDTO.getPassword()));
 
-        user.setRole("CUSTOMER");
         user.setActive(true);
         user.setDeleted(false);
+
+        return registerUser(user, "CUSTOMER");
+    }
+
+    public Long registerUser(User user, String role) {
+
+        user.setRole(role);
 
         return userDAO.registerUser(user);
     }
 
     public String generateLoginToken(User user) {
 
-        // Generate JWT
         String token = jwtUtil.generateToken(
                 user.getUserId(),
                 user.getUsername(),
                 user.getRole()
         );
 
-        // Save JWT in PostgreSQL
         tokenDAO.saveToken(user.getUserId(), token);
 
-        // Return JWT
         return token;
     }
 
     public User login(LoginDTO loginDTO) {
 
-        // Find user using username
         User user = userDAO.findByUsername(loginDTO.getUsername());
 
-        // Check whether user exists
         if (user == null) {
             throw new RuntimeException("Invalid username or password");
         }
 
-        // Check account status
         if (!user.isActive() || user.isDeleted()) {
             throw new RuntimeException("Account is inactive");
         }
 
-        // Hash the entered password
         String enteredPasswordHash = hashPassword(loginDTO.getPassword());
 
-        // Compare with database password hash
         if (!enteredPasswordHash.equals(user.getPasswordHash())) {
             throw new RuntimeException("Invalid username or password");
         }
@@ -122,20 +120,16 @@ public class UserService {
 
     public UserResponseDTO getUserProfile(String username) {
 
-        // 1. Find user from database
         User user = userDAO.findByUsername(username);
 
-        // 2. Check whether user exists
         if (user == null) {
             throw new RuntimeException("User not found");
         }
 
-        // 3. Check account status
         if (!user.isActive() || user.isDeleted()) {
             throw new RuntimeException("Account is inactive");
         }
 
-        // 4. Convert User into UserResponseDTO
         UserResponseDTO response = new UserResponseDTO();
 
         response.setUserId(user.getUserId());
@@ -146,11 +140,10 @@ public class UserService {
         response.setPhone(user.getPhone());
         response.setAddress(user.getAddress());
 
-        // 5. Return profile
         return response;
     }
+
     public void logout(String token) {
         tokenDAO.revokeToken(token);
     }
-
 }

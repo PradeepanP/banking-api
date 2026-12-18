@@ -31,7 +31,7 @@ public class AccountDAO {
 
         jdbcTemplate.update(connection -> {
             PreparedStatement ps = connection.prepareStatement(
-                    sql, Statement.RETURN_GENERATED_KEYS
+                    sql, new String[]{"account_id"}
             );
 
             ps.setLong(1, account.getUserId());
